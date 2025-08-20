@@ -77,7 +77,9 @@ public class Extract {
     					sb.append(text.charAt(j));
     					j++;
     				}
-    				result.add(sb.toString().toLowerCase());
+    				if(sb.length() > 0) {
+    					result.add(sb.toString().toLowerCase());
+    				}
     				i = j - 1;
     			}
     		}
@@ -85,6 +87,7 @@ public class Extract {
     	return result;	
     	}	
    
+    
     
     public static boolean isValidTweetChar(char c) {
     	if(Character.isLetter(c) || Character.isDigit(c) || c == '_' || c == '@') {
