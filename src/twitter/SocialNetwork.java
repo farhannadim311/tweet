@@ -6,7 +6,12 @@ package twitter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Collection;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 /**
  * SocialNetwork provides methods that operate on a social network.
  * 
@@ -41,8 +46,38 @@ public class SocialNetwork {
      *         either authors or @-mentions in the list of tweets.
      */
     public static Map<String, Set<String>> guessFollowsGraph(List<Tweet> tweets) {
-        throw new RuntimeException("not implemented");
+    	Map<String, Set<String>> result = new HashMap();
+        for(Tweet tweet: tweets) {
+        	String author = tweet.getAuthor();
+        	Set<String> mentions = Extract.getMentionedUsers(Arrays.asList(tweet)); 
+        	Set<String> res = new HashSet<>();
+        	if (result.containsKey(author)) {
+        		for(String users: mentions) {
+        			if(users.equalsIgnoreCase(author) == false && res.contains(users) == false ){
+        				
+        			res.add(users);
+        			result.get(author).add(users);
+        		}
+        	}
+        		
+        	}
+        	else {
+        		
+        		for(String users: mentions) {
+        			
+        			if(users.equalsIgnoreCase(author) == false && res.contains(users) == false ) {	
+        			res.add(users);
+        			result.put(author, new HashSet<>(res));
+        	}
+        			
+        }
+        		result.putIfAbsent(author, res);
+        	}
+   
+        	}
+        return result;
     }
+    
 
     /**
      * Find the people in a social network who have the greatest influence, in
@@ -54,7 +89,28 @@ public class SocialNetwork {
      *         descending order of follower count.
      */
     public static List<String> influencers(Map<String, Set<String>> followsGraph) {
-        throw new RuntimeException("not implemented");
+    	Map <String, Integer> followerCounts = new HashMap<>();
+    	for(Map.Entry<String, Set<String>> e : followsGraph.entrySet()) {
+    		String follower = e.getKey();
+    		followerCounts.putIfAbsent(follower, 0);
+    		Set<String> tmp = e.getValue();
+    		for(String followee : tmp) {
+    			followerCounts.putIfAbsent(followee, 0);
+    		}
+    	}
+    	
+    	for(Map.Entry<String, Set<String>> e : followsGraph.entrySet()) {
+    		Set<String> tmp = e.getValue();
+    		for(String followee : tmp) {
+    			followerCounts.put(followee, followerCounts.get(followee) + 1);
+    		}
+    	}
+    	List<String> result = new ArrayList<>(followerCounts.keySet());
+    	result.sort((u1, u2) ->{
+    			int c = Integer.compare(followerCounts.get(u2), followerCounts.get(u1));
+    			return c;
+    });
+    	return result;
+    	
     }
-
 }

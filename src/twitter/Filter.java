@@ -4,6 +4,8 @@
 package twitter;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.time.Instant;
 
 /**
  * Filter consists of methods that filter a list of tweets for those matching a
@@ -27,7 +29,13 @@ public class Filter {
      *         in the same order as in the input list.
      */
     public static List<Tweet> writtenBy(List<Tweet> tweets, String username) {
-        throw new RuntimeException("not implemented");
+        List<Tweet> result = new ArrayList<>();
+        for(Tweet tweet: tweets) {
+        	if(username.toLowerCase().equalsIgnoreCase(tweet.getAuthor())) {
+        		result.add(tweet);
+        	}
+        }
+        return result; 
     }
 
     /**
@@ -41,8 +49,19 @@ public class Filter {
      *         in the same order as in the input list.
      */
     public static List<Tweet> inTimespan(List<Tweet> tweets, Timespan timespan) {
-        throw new RuntimeException("not implemented");
+        List<Tweet> result = new ArrayList<>();
+        Instant start = timespan.getStart();
+        Instant end = timespan.getEnd();
+        
+        for(Tweet tweet: tweets) {
+        	Instant time = tweet.getTimestamp();
+        	if(time.equals(start)|| (time.isAfter(start) && time.isBefore(end)) || time.equals(end) ) {
+        		result.add(tweet);
+        	}	
+        }
+        return result;
     }
+    
 
     /**
      * Find tweets that contain certain words.
@@ -60,7 +79,24 @@ public class Filter {
      *         same order as in the input list.
      */
     public static List<Tweet> containing(List<Tweet> tweets, List<String> words) {
-        throw new RuntimeException("not implemented");
+        List<Tweet> result = new ArrayList<>();
+        for(Tweet tweet: tweets) {
+        	String text = tweet.getText();
+        	String[] tweetWords = text.split("\\s+");
+        	outerLoop:
+        	for (String word : words) {
+        		for (String w: tweetWords) {
+        			if(w.equalsIgnoreCase(word)){
+        				result.add(tweet);
+        				break outerLoop;
+        			}
+        		}
+        		
+        		
+        	}
+        	
+        }
+        return result;
     }
 
 }
